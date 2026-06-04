@@ -1,127 +1,77 @@
-import { getAllUsers, createUser, toggleUserStatus, updateUserRole } from "./actions"
-import { requireRole } from "@/lib/auth-utils"
+import { getCurrentUser } from "@/lib/kinde"
+import { ProfileForm } from "./profile-form"
+import { PasswordForm } from "./password-form"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { format } from "date-fns"
-
-const roles = [
-  { value: "SUPER_ADMIN", label: "Super Admin" },
-  { value: "SALES_OFFICER", label: "Sales Officer" },
-  { value: "OUTREACH_OFFICER", label: "Outreach Officer" },
-  { value: "FINANCE_OFFICER", label: "Finance Officer" },
-]
+import { redirect } from "next/navigation"
 
 export default async function SettingsPage() {
-  await requireRole(["SUPER_ADMIN"])
-  
-  const users = await getAllUsers()
-  
+  const user = await getCurrentUser()
+
+  if (!user) {
+    redirect("/login")
+  }
+
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-serif font-medium tracking-tight">Settings - User Management</h1>
-      
-      {/* Add New User */}
+    <div className="space-y-6 max-w-2xl">
+      <h1 className="text-3xl font-serif font-medium tracking-tight">Settings</h1>
+
       <Card>
         <CardHeader>
-          <CardTitle>Add New User</CardTitle>
+          <CardTitle>Profile</CardTitle>
         </CardHeader>
-        <CardContent>
-          <form action={async (formData: FormData) => {
-            "use server"
-            await createUser({
-              email: formData.get("email") as string,
-              name: formData.get("name") as string,
-              role: formData.get("role") as string,
-            })
-          }} className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email *</Label>
-              <Input id="email" name="email" type="email" required />
+        <CardContent className="space-y-4">
+          <div className="flex items-center gap-4 pb-4 border-b">
+            <div className="w-16 h-16 rounded-full bg-primary/15 text-primary flex items-center justify-center text-2xl font-medium">
+              {(user.name || user.email || "?").charAt(0).toUpperCase()}
             </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="name">Name</Label>
-              <Input id="name" name="name" />
+            <div>
+              <p className="text-lg font-medium">{user.name || "No name set"}</p>
+              <p className="text-sm text-muted-foreground">{user.email}</p>
+              <Badge className="mt-1">{user.role.replace("_", " ")}</Badge>
             </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="role">Role *</Label>
-              <Select name="role" required>
-                <SelectTrigger>
-                  <SelectValue placeholder="Select role" />
-                </SelectTrigger>
-                <SelectContent>
-                  {roles.map((role) => (
-                    <SelectItem key={role.value} value={role.value}>
-                      {role.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            
-            <Button type="submit" className="bg-primary hover:bg-primary/90">
-              Add User
-            </Button>
-          </form>
+          </div>
+
+          <ProfileForm initialName={user.name || ""} />
+
+          <div className="space-y-2">
+            <Label>Email</Label>
+            <Input value={user.email} disabled className="bg-muted" />
+            <p className="text-xs text-muted-foreground">Email cannot be changed</p>
+          </div>
         </CardContent>
       </Card>
 
-      {/* Users List */}
       <Card>
         <CardHeader>
-          <CardTitle>All Users</CardTitle>
+          <CardTitle>Change Password</CardTitle>
         </CardHeader>
         <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Email</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Joined</TableHead>
-                <TableHead>Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {users.map((user: any) => (
-                <TableRow key={user.id}>
-                  <TableCell>{user.name || "-"}</TableCell>
-                  <TableCell>{user.email}</TableCell>
-                  <TableCell>
-                    <form action={async () => {
-                      "use server"
-                      // This is a simplified version - in real app use a proper form with select
-                    }}>
-                      <Badge>{user.role.replace("_", " ")}</Badge>
-                    </form>
-                  </TableCell>
-                  <TableCell>
-                    <Badge className={user.isActive ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}>
-                      {user.isActive ? "Active" : "Inactive"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell>{format(user.createdAt, "MMM d, yyyy")}</TableCell>
-                  <TableCell>
-                    <form action={async () => {
-                      "use server"
-                      await toggleUserStatus(user.id, !user.isActive)
-                    }}>
-                      <Button type="submit" variant="outline" size="sm">
-                        {user.isActive ? "Deactivate" : "Activate"}
-                      </Button>
-                    </form>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <PasswordForm />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Account</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div>
+            <p className="text-sm text-muted-foreground">Role</p>
+            <p className="font-medium capitalize">{user.role.replace("_", " ").toLowerCase()}</p>
+          </div>
+          <div>
+            <p className="text-sm text-muted-foreground">Status</p>
+            <Badge className={user.isActive ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}>
+              {user.isActive ? "Active" : "Inactive"}
+            </Badge>
+          </div>
+          <div>
+            <p className="text-sm text-muted-foreground">Member since</p>
+            <p className="font-medium">{user.createdAt.toLocaleDateString()}</p>
+          </div>
         </CardContent>
       </Card>
     </div>

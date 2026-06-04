@@ -9,7 +9,7 @@ import { ArrowLeft, Download } from "lucide-react"
 interface RevenueReportData {
   totalRevenue: number
   bySource: Record<string, { count: number; amount: number }>
-  revenues: any[]
+  revenues: Array<{ id: string; source: string; amount: number; revenueDate: string; paymentMethod: string }>
 }
 
 export default function RevenueReportPage() {
@@ -52,7 +52,7 @@ export default function RevenueReportPage() {
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold text-green-600">
-            ${data.totalRevenue.toFixed(2)}
+            {data.totalRevenue.toFixed(2)}
           </div>
         </CardContent>
       </Card>
@@ -72,11 +72,11 @@ export default function RevenueReportPage() {
                 </tr>
               </thead>
               <tbody>
-                {Object.entries(data.bySource).map(([source, stats]: [string, any]) => (
+                {Object.entries(data.bySource).map(([source, stats]) => (
                   <tr key={source} className="border-b">
                     <td className="py-3 px-4">{source.replace("_", " ")}</td>
                     <td className="text-right py-3 px-4">{stats.count}</td>
-                    <td className="text-right py-3 px-4">${stats.amount.toFixed(2)}</td>
+                    <td className="text-right py-3 px-4">{stats.amount.toFixed(2)}</td>
                   </tr>
                 ))}
               </tbody>

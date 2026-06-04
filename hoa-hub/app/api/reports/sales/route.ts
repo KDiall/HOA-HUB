@@ -1,6 +1,7 @@
 import { auth } from "@/auth"
 import { prisma } from "@/lib/prisma"
 import { notDeleted } from "@/lib/db-utils"
+import { Prisma } from "@prisma/client"
 
 export async function GET(req: Request) {
   const session = await auth()
@@ -14,7 +15,7 @@ export async function GET(req: Request) {
   const startDate = searchParams.get("startDate")
   const endDate = searchParams.get("endDate")
 
-  const where: any = { ...notDeleted }
+  const where: Prisma.SaleWhereInput = { ...notDeleted }
   
   if (startDate || endDate) {
     where.saleDate = {}

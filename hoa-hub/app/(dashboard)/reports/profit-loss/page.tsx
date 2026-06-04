@@ -60,7 +60,7 @@ export default function ProfitLossPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-green-600">
-              ${data.totalRevenue.toFixed(2)}
+              {data.totalRevenue.toFixed(2)}
             </div>
           </CardContent>
         </Card>
@@ -71,7 +71,7 @@ export default function ProfitLossPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-red-600">
-              ${data.totalExpenses.toFixed(2)}
+              {data.totalExpenses.toFixed(2)}
             </div>
           </CardContent>
         </Card>
@@ -82,7 +82,7 @@ export default function ProfitLossPage() {
           </CardHeader>
           <CardContent>
             <div className={`text-2xl font-bold ${data.netProfit >= 0 ? "text-green-600" : "text-red-600"}`}>
-              ${data.netProfit.toFixed(2)}
+              {data.netProfit.toFixed(2)}
             </div>
           </CardContent>
         </Card>
@@ -109,13 +109,13 @@ export default function ProfitLossPage() {
                   <tr key={month.month} className="border-b">
                     <td className="py-3 px-4">{month.month}</td>
                     <td className="text-right py-3 px-4 text-green-600">
-                      ${month.revenue.toFixed(2)}
+                      {month.revenue.toFixed(2)}
                     </td>
                     <td className="text-right py-3 px-4 text-red-600">
-                      ${month.expenses.toFixed(2)}
+                      {month.expenses.toFixed(2)}
                     </td>
                     <td className={`text-right py-3 px-4 font-semibold ${month.profit >= 0 ? "text-green-600" : "text-red-600"}`}>
-                      ${month.profit.toFixed(2)}
+                      {month.profit.toFixed(2)}
                     </td>
                   </tr>
                 ))}

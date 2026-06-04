@@ -21,7 +21,7 @@ export async function createExpense(formData: unknown) {
   
   const data = CreateExpenseSchema.parse(formData)
   
-  const expense = await prisma.expense.create({
+  await prisma.expense.create({
     data: {
       ...data,
       expenseDate: new Date(data.expenseDate),
@@ -32,8 +32,6 @@ export async function createExpense(formData: unknown) {
   
   revalidatePath("/expenses")
   revalidatePath("/dashboard")
-  
-  return expense
 }
 
 export async function getExpenses() {

@@ -14,7 +14,6 @@ import { ArrowLeft } from "lucide-react"
 
 const categories = [
   { value: "INDIVIDUAL", label: "Individual" },
-  { value: "SCHOOL_BULK", label: "School Bulk" },
   { value: "NGO_PURCHASE", label: "NGO Purchase" },
   { value: "EVENT_SALE", label: "Event Sale" },
   { value: "DONATION_ORDER", label: "Donation Order" },
@@ -68,10 +67,10 @@ export default function NewSalePage() {
     }
 
     try {
-      const result = await createSale(data)
-      router.push(`/sales/${result.id}/receipt`)
-    } catch (err: any) {
-      setError(err.message || "Failed to create sale")
+      const { id } = await createSale(data)
+      router.push(`/sales/${id}/receipt`)
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to create sale")
       setLoading(false)
     }
   }
@@ -143,7 +142,7 @@ export default function NewSalePage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="unitPrice">Unit Price ($) *</Label>
+                <Label htmlFor="unitPrice">Unit Price *</Label>
                 <Input
                   id="unitPrice"
                   name="unitPrice"
@@ -157,7 +156,7 @@ export default function NewSalePage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="discount">Discount ($)</Label>
+                <Label htmlFor="discount">Discount</Label>
                 <Input
                   id="discount"
                   name="discount"
@@ -172,7 +171,7 @@ export default function NewSalePage() {
 
             <div className="p-4 bg-gray-50 rounded-lg">
               <Label className="text-gray-500">Total Amount</Label>
-              <p className="text-2xl font-serif font-medium tracking-tight">${totalAmount}</p>
+              <p className="text-2xl font-serif font-medium tracking-tight">{totalAmount}</p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

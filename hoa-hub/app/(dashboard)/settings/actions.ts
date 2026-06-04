@@ -1,58 +1,78 @@
 "use server"
 
 import { prisma } from "@/lib/prisma"
-import { requireRole } from "@/lib/auth-utils"
+import { getCurrentUser } from "@/lib/kinde"
+import { hashPassword, verifyPassword } from "@/lib/password"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
 
-const CreateUserSchema = z.object({
-  email: z.string().email(),
+type ActionResult = { error: string } | { success: true }
+
+const UpdateProfileSchema = z.object({
   name: z.string().optional(),
-  role: z.enum(["SUPER_ADMIN", "SALES_OFFICER", "OUTREACH_OFFICER", "FINANCE_OFFICER"]),
 })
 
-export async function createUser(formData: unknown) {
-  await requireRole(["SUPER_ADMIN"])
-  
-  const data = CreateUserSchema.parse(formData)
-  
-  const user = await prisma.user.create({
-    data: {
-      ...data,
-      isActive: true,
+const ChangePasswordSchema = z.object({
+  currentPassword: z.string().min(1),
+  newPassword: z.string().min(6),
+})
+
+export async function updateProfile(
+  prevState: ActionResult | undefined,
+  formData: FormData
+): Promise<ActionResult> {
+  try {
+    const user = await getCurrentUser()
+    if (!user) return { error: "Not authenticated" }
+
+    const data = UpdateProfileSchema.parse(Object.fromEntries(formData))
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { name: data.name || null },
+    })
+
+    revalidatePath("/settings", "layout")
+    return { success: true }
+  } catch (err) {
+    if (err instanceof z.ZodError) {
+      return { error: err.errors[0]?.message || "Invalid input" }
     }
-  })
-  
-  revalidatePath("/settings")
-  return user
+    return { error: err instanceof Error ? err.message : "Something went wrong" }
+  }
 }
 
-export async function getAllUsers() {
-  await requireRole(["SUPER_ADMIN"])
-  
-  return prisma.user.findMany({
-    orderBy: { createdAt: "desc" }
-  })
-}
+export async function changePassword(
+  prevState: ActionResult | undefined,
+  formData: FormData
+): Promise<ActionResult> {
+  try {
+    const user = await getCurrentUser()
+    if (!user) return { error: "Not authenticated" }
 
-export async function toggleUserStatus(id: string, isActive: boolean) {
-  await requireRole(["SUPER_ADMIN"])
-  
-  await prisma.user.update({
-    where: { id },
-    data: { isActive }
-  })
-  
-  revalidatePath("/settings")
-}
+    const raw = Object.fromEntries(formData)
+    const data = ChangePasswordSchema.parse(raw)
 
-export async function updateUserRole(id: string, role: string) {
-  await requireRole(["SUPER_ADMIN"])
-  
-  await prisma.user.update({
-    where: { id },
-    data: { role: role as any }
-  })
-  
-  revalidatePath("/settings")
+    if (!user.passwordHash) {
+      return { error: "No password set for this account" }
+    }
+
+    const valid = await verifyPassword(data.currentPassword, user.passwordHash)
+    if (!valid) {
+      return { error: "Current password is incorrect" }
+    }
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { passwordHash: await hashPassword(data.newPassword) },
+    })
+
+    revalidatePath("/settings", "layout")
+    return { success: true }
+  } catch (err) {
+    if (err instanceof z.ZodError) {
+      return { error: err.errors[0]?.message || "Invalid input" }
+    }
+    return { error: err instanceof Error ? err.message : "Something went wrong" }
+  }
 }

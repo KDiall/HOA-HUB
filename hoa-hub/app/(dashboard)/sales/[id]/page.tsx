@@ -5,17 +5,18 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
 import { format } from "date-fns"
-import { ArrowLeft, Receipt, FileText } from "lucide-react"
+import { ArrowLeft, Receipt } from "lucide-react"
 
 interface SaleDetailPageProps {
-  params: { id: string }
+  params: Promise<{ id: string }>
 }
 
 export default async function SaleDetailPage({ params }: SaleDetailPageProps) {
   await requireRole(["SUPER_ADMIN", "SALES_OFFICER", "FINANCE_OFFICER"])
   
+  const { id } = await params
   const sales = await getSales()
-  const sale = sales.find((s: any) => s.id === params.id)
+  const sale = sales.find((s) => s.id === id)
   
   if (!sale) {
     return <div>Sale not found</div>
@@ -69,12 +70,6 @@ export default async function SaleDetailPage({ params }: SaleDetailPageProps) {
                 <p>{sale.phoneNumber}</p>
               </div>
             )}
-            {sale.school && (
-              <div>
-                <p className="text-sm text-gray-500">School</p>
-                <p>{sale.school.name}</p>
-              </div>
-            )}
             {sale.organization && (
               <div>
                 <p className="text-sm text-gray-500">Organization</p>
@@ -117,15 +112,15 @@ export default async function SaleDetailPage({ params }: SaleDetailPageProps) {
             </div>
             <div>
               <p className="text-sm text-gray-500">Unit Price</p>
-              <p className="font-medium">${Number(sale.unitPrice).toFixed(2)}</p>
+              <p className="font-medium">{Number(sale.unitPrice).toFixed(2)}</p>
             </div>
             <div>
               <p className="text-sm text-gray-500">Discount</p>
-              <p className="font-medium">${Number(sale.discount).toFixed(2)}</p>
+              <p className="font-medium">{Number(sale.discount).toFixed(2)}</p>
             </div>
             <div>
               <p className="text-sm text-gray-500">Total Amount</p>
-              <p className="font-bold text-primary">${Number(sale.totalAmount).toFixed(2)}</p>
+              <p className="font-bold text-primary">{Number(sale.totalAmount).toFixed(2)}</p>
             </div>
           </div>
           

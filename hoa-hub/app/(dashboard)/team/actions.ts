@@ -5,6 +5,7 @@ import { requireRole } from "@/lib/auth-utils"
 import { notDeleted } from "@/lib/db-utils"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
+import { Prisma, TaskStatus } from "@prisma/client"
 
 const CreateTaskSchema = z.object({
   title: z.string().min(1),
@@ -14,7 +15,7 @@ const CreateTaskSchema = z.object({
 })
 
 export async function createTask(formData: unknown) {
-  const session = await requireRole(["SUPER_ADMIN", "SALES_OFFICER", "OUTREACH_OFFICER", "FINANCE_OFFICER"])
+  const session = await requireRole(["SUPER_ADMIN"])
   
   const data = CreateTaskSchema.parse(formData)
   
@@ -33,7 +34,7 @@ export async function createTask(formData: unknown) {
 export async function getTasks() {
   const session = await requireRole(["SUPER_ADMIN", "SALES_OFFICER", "OUTREACH_OFFICER", "FINANCE_OFFICER"])
   
-  const where: any = { ...notDeleted }
+  const where: Prisma.TaskWhereInput = { ...notDeleted }
   
   // Non-admins only see their own tasks
   if (session.user.role !== "SUPER_ADMIN") {
@@ -63,7 +64,7 @@ export async function updateTaskStatus(id: string, status: string) {
   
   await prisma.task.update({
     where: { id },
-    data: { status: status as any }
+    data: { status: status as TaskStatus }
   })
   
   revalidatePath("/team")

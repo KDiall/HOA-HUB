@@ -10,7 +10,7 @@ interface ExpenseReportData {
   totalExpenses: number
   byCategory: Record<string, { count: number; amount: number }>
   byStatus: Record<string, { count: number; amount: number }>
-  expenses: any[]
+  expenses: Array<{ id: string; category: string; amount: number; status: string; description: string | null; expenseDate: string; vendor: string | null; submittedBy: { name: string | null; email: string } | null }>
 }
 
 export default function ExpensesReportPage() {
@@ -53,7 +53,7 @@ export default function ExpensesReportPage() {
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold text-red-600">
-            ${data.totalExpenses.toFixed(2)}
+            {data.totalExpenses.toFixed(2)}
           </div>
         </CardContent>
       </Card>
@@ -73,10 +73,10 @@ export default function ExpensesReportPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {Object.entries(data.byCategory).map(([category, stats]: [string, any]) => (
+                  {Object.entries(data.byCategory).map(([category, stats]) => (
                     <tr key={category} className="border-b">
                       <td className="py-3 px-4">{category.replace("_", " ")}</td>
-                      <td className="text-right py-3 px-4">${stats.amount.toFixed(2)}</td>
+                      <td className="text-right py-3 px-4">{stats.amount.toFixed(2)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -100,11 +100,11 @@ export default function ExpensesReportPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {Object.entries(data.byStatus).map(([status, stats]: [string, any]) => (
+                  {Object.entries(data.byStatus).map(([status, stats]) => (
                     <tr key={status} className="border-b">
                       <td className="py-3 px-4">{status}</td>
                       <td className="text-right py-3 px-4">{stats.count}</td>
-                      <td className="text-right py-3 px-4">${stats.amount.toFixed(2)}</td>
+                      <td className="text-right py-3 px-4">{stats.amount.toFixed(2)}</td>
                     </tr>
                   ))}
                 </tbody>

@@ -7,10 +7,18 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, Download, Printer, Share2 } from "lucide-react"
 
+interface ReceiptData {
+  id: string
+  receiptNumber: string
+  saleId: string
+  generatedAt: string
+  pdfUrl?: string | null
+}
+
 export default function ReceiptPage() {
   const params = useParams()
   const saleId = params.id as string
-  const [receipt, setReceipt] = useState<any>(null)
+  const [, setReceipt] = useState<ReceiptData | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -60,8 +68,10 @@ export default function ReceiptPage() {
             
             <Button 
               variant="outline" 
-              onClick={() => {
-                const text = `Receipt from HOA Wellness`
+              onClick={async () => {
+                const res = await fetch(`/api/receipts/${saleId}`)
+                if (!res.ok) return
+                const text = `HOA Wellness Receipt\n\nCheck your receipt at ${window.location.href}`
                 const url = `https://wa.me/?text=${encodeURIComponent(text)}`
                 window.open(url, "_blank")
               }}

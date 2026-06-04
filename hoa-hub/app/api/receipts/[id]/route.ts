@@ -2,17 +2,18 @@ import { auth } from "@/auth"
 import { prisma } from "@/lib/prisma"
 import { renderReceiptPDF } from "@/lib/pdf/receipt"
 
-export async function GET(req: Request, { params }: { params: { id: string } }) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await auth()
   if (!session) return new Response("Unauthorized", { status: 401 })
 
+  const { id } = await params
+
   const receipt = await prisma.receipt.findUnique({
-    where: { id: params.id },
+    where: { saleId: id },
     include: { 
       sale: { 
         include: { 
-          officer: true, 
-          school: true 
+          officer: true
         } 
       } 
     },
@@ -25,10 +26,11 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
     return new Response("Forbidden", { status: 403 })
   }
 
-  const pdfBuffer = await renderReceiptPDF(receipt)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const pdfBuffer = await renderReceiptPDF(receipt as any)
   const dl = new URL(req.url).searchParams.get("dl") === "1"
 
-  return new Response(pdfBuffer as any, {
+  return new Response(new Uint8Array(pdfBuffer), {
     headers: {
       "Content-Type": "application/pdf",
       "Content-Disposition": dl

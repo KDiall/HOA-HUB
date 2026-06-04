@@ -15,6 +15,7 @@ export async function generateCode(
   const year = new Date().getFullYear()
   const model = MODEL_MAP[prefix]
   const startOfYear = new Date(`${year}-01-01T00:00:00.000Z`)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const count = await (tx as any)[model].count({
     where: { createdAt: { gte: startOfYear } },
   })

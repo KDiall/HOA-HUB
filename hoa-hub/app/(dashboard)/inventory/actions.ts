@@ -19,7 +19,7 @@ const CreateBatchSchema = z.object({
 })
 
 export async function createPrintBatch(formData: unknown) {
-  await requireRole(["SUPER_ADMIN"])
+  await requireRole(["SUPER_ADMIN", "SALES_OFFICER"])
   
   const data = CreateBatchSchema.parse(formData)
   const totalCost = computeBatchTotalCost(data.costPerUnit, data.quantityPrinted)

@@ -1,6 +1,6 @@
 import { getPrintBatches } from "../actions"
 import { requireRole } from "@/lib/auth-utils"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import Link from "next/link"
@@ -42,14 +42,14 @@ export default async function BatchesPage() {
                   </TableCell>
                 </TableRow>
               ) : (
-                batches.map((batch: any) => (
+                batches.map((batch) => (
                   <TableRow key={batch.id}>
                     <TableCell className="font-medium">{batch.batchCode}</TableCell>
                     <TableCell>{batch.bookTitle}</TableCell>
                     <TableCell>{format(batch.printingDate, "MMM d, yyyy")}</TableCell>
                     <TableCell>{batch.quantityPrinted}</TableCell>
-                    <TableCell>${Number(batch.costPerUnit).toFixed(2)}</TableCell>
-                    <TableCell>${Number(batch.totalCost).toFixed(2)}</TableCell>
+                    <TableCell>{Number(batch.costPerUnit).toFixed(2)}</TableCell>
+                    <TableCell>{Number(batch.totalCost).toFixed(2)}</TableCell>
                     <TableCell>{batch.printerName}</TableCell>
                   </TableRow>
                 ))

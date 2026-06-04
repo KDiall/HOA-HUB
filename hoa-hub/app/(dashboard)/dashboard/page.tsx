@@ -4,7 +4,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { requireRole } from "@/lib/auth-utils"
 import { format } from "date-fns"
 import Link from "next/link"
-import { BookOpen, ShoppingBag, TrendingUp, Clock, Sparkles, AlertCircle, CalendarHeart, ArrowUpRight } from "lucide-react"
+import { BookOpen, ShoppingBag, TrendingUp, Clock, Sparkles, AlertCircle, ArrowUpRight } from "lucide-react"
 
 async function getDashboardData() {
   const inventory = await prisma.inventory.findFirst()
@@ -22,10 +22,6 @@ async function getDashboardData() {
     where: { paymentStatus: { in: ["PENDING", "PARTIAL"] }, ...notDeleted }
   })
   
-  const schoolsReached = await prisma.school.count({
-    where: { pipelineStatus: { not: "NEW_LEAD" }, ...notDeleted }
-  })
-  
   const lowStockItems = await prisma.inventory.findMany({
     where: {
       totalPrinted: { gt: 0 }
@@ -35,15 +31,6 @@ async function getDashboardData() {
   const lowStock = lowStockItems.filter(item => {
     const available = item.totalPrinted - item.totalSold - item.reserved - item.damaged
     return available < 20
-  })
-  
-  const followUps = await prisma.outreachLog.findMany({
-    where: {
-      followUpDate: { lte: new Date(Date.now() + 3 * 24 * 60 * 60 * 1000), gte: new Date() }
-    },
-    include: { school: true },
-    orderBy: { followUpDate: "asc" },
-    take: 5
   })
   
   const recentReminders = await prisma.activityLog.findMany({
@@ -61,9 +48,7 @@ async function getDashboardData() {
     totalRevenue: totalRevenue._sum.amount || 0,
     totalExpenses: totalExpenses._sum.amount || 0,
     pendingPayments,
-    schoolsReached,
     lowStock,
-    followUps,
     recentReminders
   }
 }
@@ -90,7 +75,7 @@ export default async function DashboardPage() {
     },
     {
       label: "Net Profit",
-      value: `$${netProfit.toFixed(2)}`,
+      value: `${netProfit.toFixed(2)}`,
       icon: TrendingUp,
       tone: netProfit >= 0 ? "emerald" : "destructive",
     },
@@ -127,7 +112,7 @@ export default async function DashboardPage() {
               Welcome back, <span className="italic text-gradient-rose">{firstName}</span>
             </h1>
             <p className="text-muted-foreground max-w-lg">
-              Here's a quick look at how Her-Berty is doing today.
+              Here&apos;s a quick look at how Her-Berty is doing today.
             </p>
           </div>
           <Link href="/sales/new">
@@ -206,21 +191,7 @@ export default async function DashboardPage() {
                 </div>
               )}
 
-              {data.followUps.map((followUp) => (
-                <div key={followUp.id} className="p-4 bg-purple-50/60 border border-purple-200/60 rounded-2xl flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-purple-100 flex items-center justify-center shrink-0">
-                    <CalendarHeart className="w-4 h-4 text-purple-700" strokeWidth={1.75} />
-                  </div>
-                  <div className="flex-1">
-                    <p className="font-medium text-purple-900">Follow-up due</p>
-                    <p className="text-sm text-purple-800/80 mt-0.5">
-                      {followUp.school.name} • {format(followUp.followUpDate!, "MMM d, yyyy")}
-                    </p>
-                  </div>
-                </div>
-              ))}
-
-              {data.lowStock.length === 0 && data.pendingPayments === 0 && data.followUps.length === 0 && (
+              {data.lowStock.length === 0 && data.pendingPayments === 0 && (
                 <div className="text-center py-12 px-6 rounded-2xl bg-secondary/30 border border-dashed border-border">
                   <Sparkles className="w-8 h-8 text-primary mx-auto mb-3" strokeWidth={1.5} />
                   <p className="font-serif text-lg font-medium">All caught up!</p>
@@ -240,15 +211,11 @@ export default async function DashboardPage() {
             <div className="space-y-5">
               <div>
                 <p className="text-xs uppercase tracking-wider text-muted-foreground">Total Revenue</p>
-                <p className="text-2xl font-serif font-medium mt-1">${Number(data.totalRevenue).toFixed(2)}</p>
+                <p className="text-2xl font-serif font-medium mt-1">{Number(data.totalRevenue).toFixed(2)}</p>
               </div>
               <div>
                 <p className="text-xs uppercase tracking-wider text-muted-foreground">Total Expenses</p>
-                <p className="text-2xl font-serif font-medium mt-1">${Number(data.totalExpenses).toFixed(2)}</p>
-              </div>
-              <div>
-                <p className="text-xs uppercase tracking-wider text-muted-foreground">Schools Reached</p>
-                <p className="text-2xl font-serif font-medium mt-1">{data.schoolsReached}</p>
+                <p className="text-2xl font-serif font-medium mt-1">{Number(data.totalExpenses).toFixed(2)}</p>
               </div>
             </div>
           </CardContent>

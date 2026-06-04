@@ -72,20 +72,6 @@ enum RevenueSource {
   EVENT_REVENUE
 }
 
-enum SchoolType {
-  PUBLIC
-  PRIVATE
-}
-
-enum PipelineStatus {
-  NEW_LEAD
-  CONTACTED
-  INTERESTED
-  NEGOTIATING
-  CONFIRMED
-  CLOSED
-}
-
 enum TaskStatus {
   TODO
   IN_PROGRESS
@@ -101,6 +87,7 @@ model User {
   email         String    @unique
   emailVerified DateTime?
   image         String?
+  passwordHash  String?
   role          Role      @default(SALES_OFFICER)
   isActive      Boolean   @default(true)
   deletedAt     DateTime?
@@ -186,7 +173,6 @@ model Sale {
   saleCode           String         @unique
   customerName       String
   phoneNumber        String?
-  schoolId           String?
   organization       String?
   category           SaleCategory
   quantityPurchased  Int
@@ -206,7 +192,6 @@ model Sale {
   updatedAt          DateTime       @updatedAt
 
   officer  User     @relation(fields: [officerId], references: [id])
-  school   School?  @relation(fields: [schoolId], references: [id])
   receipt  Receipt?
 
   @@map("sales")
@@ -218,6 +203,7 @@ model Receipt {
   saleId        String   @unique
   generatedAt   DateTime @default(now())
   pdfUrl        String?
+  createdAt     DateTime @default(now())
 
   sale Sale @relation(fields: [saleId], references: [id])
 
@@ -258,42 +244,6 @@ model Revenue {
   createdAt       DateTime      @default(now())
 
   @@map("revenues")
-}
-
-// ─── CRM ─────────────────────────────────────────────────────────────────────
-
-model School {
-  id                String         @id @default(cuid())
-  name              String
-  address           String?
-  contactPerson     String?
-  phoneNumber       String?
-  email             String?
-  studentPopulation Int?
-  schoolType        SchoolType
-  pipelineStatus    PipelineStatus @default(NEW_LEAD)
-  notes             String?
-  deletedAt         DateTime?
-  createdAt         DateTime       @default(now())
-  updatedAt         DateTime       @updatedAt
-
-  sales        Sale[]
-  outreachLogs OutreachLog[]
-
-  @@map("schools")
-}
-
-model OutreachLog {
-  id           String    @id @default(cuid())
-  schoolId     String
-  officerId    String
-  activity     String
-  followUpDate DateTime?
-  loggedAt     DateTime  @default(now())
-
-  school School @relation(fields: [schoolId], references: [id])
-
-  @@map("outreach_logs")
 }
 
 // ─── TEAM ────────────────────────────────────────────────────────────────────

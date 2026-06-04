@@ -41,8 +41,8 @@ export default function NewBatchPage() {
     try {
       await createPrintBatch(data)
       router.push("/inventory/batches")
-    } catch (err: any) {
-      setError(err.message || "Failed to create batch")
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to create batch")
       setLoading(false)
     }
   }
@@ -108,7 +108,7 @@ export default function NewBatchPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="costPerUnit">Cost Per Unit ($) *</Label>
+                <Label htmlFor="costPerUnit">Cost Per Unit *</Label>
                 <Input
                   id="costPerUnit"
                   name="costPerUnit"
@@ -124,7 +124,7 @@ export default function NewBatchPage() {
 
             <div className="p-4 bg-gray-50 rounded-lg">
               <Label className="text-gray-500">Total Cost</Label>
-              <p className="text-2xl font-serif font-medium tracking-tight">${totalCost}</p>
+              <p className="text-2xl font-serif font-medium tracking-tight">{totalCost}</p>
             </div>
 
             <div className="space-y-2">

@@ -7,11 +7,11 @@ import { generateCode } from "@/lib/generate-code"
 import { notDeleted } from "@/lib/db-utils"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
+import { Prisma, PaymentStatus } from "@prisma/client"
 
 const CreateSaleSchema = z.object({
   customerName: z.string().min(1),
   phoneNumber: z.string().optional(),
-  schoolId: z.string().optional(),
   organization: z.string().optional(),
   category: z.enum(["INDIVIDUAL", "SCHOOL_BULK", "NGO_PURCHASE", "EVENT_SALE", "DONATION_ORDER"]),
   quantityPurchased: z.number().int().positive(),
@@ -88,7 +88,7 @@ export async function createSale(formData: unknown) {
       })
     }
     
-    return sale
+    return { id: sale.id }
   })
   
   revalidatePath("/sales")
@@ -97,10 +97,10 @@ export async function createSale(formData: unknown) {
   return result
 }
 
-export async function getSales(filters?: { paymentStatus?: string; schoolId?: string; officerId?: string }) {
+export async function getSales(filters?: { paymentStatus?: string; officerId?: string }) {
   const session = await requireRole(["SUPER_ADMIN", "SALES_OFFICER", "FINANCE_OFFICER"])
   
-  const where: any = { ...notDeleted }
+  const where: Prisma.SaleWhereInput = { ...notDeleted }
   
   // SALES_OFFICER can only see own sales
   if (session.user.role === "SALES_OFFICER") {
@@ -108,11 +108,7 @@ export async function getSales(filters?: { paymentStatus?: string; schoolId?: st
   }
   
   if (filters?.paymentStatus) {
-    where.paymentStatus = filters.paymentStatus
-  }
-  
-  if (filters?.schoolId) {
-    where.schoolId = filters.schoolId
+    where.paymentStatus = filters.paymentStatus as PaymentStatus
   }
   
   if (filters?.officerId && session.user.role !== "SALES_OFFICER") {
@@ -123,7 +119,6 @@ export async function getSales(filters?: { paymentStatus?: string; schoolId?: st
     where,
     include: {
       officer: { select: { name: true, email: true } },
-      school: { select: { name: true } },
       receipt: { select: { receiptNumber: true } }
     },
     orderBy: { createdAt: "desc" }
@@ -142,7 +137,7 @@ export async function updatePaymentStatus(saleId: string, newStatus: string) {
   await prisma.$transaction(async (tx) => {
     await tx.sale.update({
       where: { id: saleId },
-      data: { paymentStatus: newStatus as any }
+      data: { paymentStatus: newStatus as PaymentStatus }
     })
     
     // Create revenue if newly marked as paid

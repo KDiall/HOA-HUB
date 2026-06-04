@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { createTask, getUsers } from "../../actions"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -11,17 +11,26 @@ import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
+import type { Role } from "@prisma/client"
 
-export default async function NewTaskPage() {
+interface UserOption {
+  id: string
+  name: string | null
+  email: string
+  role: Role
+}
+
+export default function NewTaskPage() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState("")
+  const [users, setUsers] = useState<UserOption[]>([])
   
-  // Fetch users for assignee dropdown
-  let users: any[] = []
-  try {
-    users = await getUsers()
-  } catch {}
+  useEffect(() => {
+    getUsers()
+      .then(setUsers)
+      .catch(() => router.push("/team"))
+  }, [])
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -39,8 +48,8 @@ export default async function NewTaskPage() {
     try {
       await createTask(data)
       router.push("/team")
-    } catch (err: any) {
-      setError(err.message || "Failed to create task")
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to create task")
       setLoading(false)
     }
   }
@@ -94,7 +103,7 @@ export default async function NewTaskPage() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="">Unassigned</SelectItem>
-                      {users.map((user: any) => (
+                      {users.map((user) => (
                         <SelectItem key={user.id} value={user.id}>
                           {user.name || user.email} ({user.role})
                         </SelectItem>

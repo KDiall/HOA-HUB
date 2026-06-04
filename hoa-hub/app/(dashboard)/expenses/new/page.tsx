@@ -24,13 +24,6 @@ const categories = [
   { value: "MISCELLANEOUS", label: "Miscellaneous" },
 ]
 
-const paymentMethods = [
-  { value: "CASH", label: "Cash" },
-  { value: "MOBILE_MONEY", label: "Mobile Money" },
-  { value: "BANK_TRANSFER", label: "Bank Transfer" },
-  { value: "OTHER", label: "Other" },
-]
-
 export default function NewExpensePage() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
@@ -54,8 +47,8 @@ export default function NewExpensePage() {
     try {
       await createExpense(data)
       router.push("/expenses")
-    } catch (err: any) {
-      setError(err.message || "Failed to create expense")
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Failed to create expense")
       setLoading(false)
     }
   }
@@ -102,7 +95,7 @@ export default function NewExpensePage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="amount">Amount ($) *</Label>
+                <Label htmlFor="amount">Amount *</Label>
                 <Input id="amount" name="amount" type="number" step="0.01" min="0" required />
               </div>
             </div>

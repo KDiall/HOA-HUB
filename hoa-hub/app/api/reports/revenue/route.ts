@@ -13,25 +13,23 @@ export async function GET(req: Request) {
   const startDate = searchParams.get("startDate")
   const endDate = searchParams.get("endDate")
 
-  const where: any = {}
-  
-  if (startDate || endDate) {
-    where.revenueDate = {}
-    if (startDate) where.revenueDate.gte = new Date(startDate)
-    if (endDate) where.revenueDate.lte = new Date(endDate)
-  }
-
   const revenues = await prisma.revenue.findMany({
-    where,
-    include: { sale: { select: { saleCode: true, customerName: true } } },
+    where: {
+      ...(startDate || endDate ? {
+        revenueDate: {
+          ...(startDate ? { gte: new Date(startDate) } : {}),
+          ...(endDate ? { lte: new Date(endDate) } : {}),
+        },
+      } : {}),
+    },
     orderBy: { revenueDate: "desc" },
   })
 
-  const totalRevenue = revenues.reduce((sum: number, r: any) => sum + Number(r.amount), 0)
+  const totalRevenue = revenues.reduce((sum: number, r) => sum + Number(r.amount), 0)
 
   const bySource: Record<string, { count: number; amount: number }> = {}
 
-  revenues.forEach((revenue: any) => {
+  revenues.forEach((revenue) => {
     const src = revenue.source
     if (!bySource[src]) bySource[src] = { count: 0, amount: 0 }
     bySource[src].count++

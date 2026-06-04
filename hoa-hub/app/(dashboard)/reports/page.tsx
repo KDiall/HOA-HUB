@@ -1,5 +1,5 @@
 import { requireRole } from "@/lib/auth-utils"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { FileText, TrendingUp, DollarSign, ShoppingCart } from "lucide-react"
@@ -17,7 +17,7 @@ export default async function ReportsPage() {
     },
     {
       title: "Sales Report",
-      description: "Sales by date, officer, and school",
+      description: "Sales by date and officer",
       icon: ShoppingCart,
       href: "/reports/sales",
       color: "text-blue-600",

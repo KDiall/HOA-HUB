@@ -1,9 +1,12 @@
-import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer"
+import { Document, Page, Text, View, Image, StyleSheet } from "@react-pdf/renderer"
 import { renderToBuffer } from "@react-pdf/renderer"
 
 const styles = StyleSheet.create({
   page: { padding: 40, fontFamily: "Helvetica", backgroundColor: "#FFFFFF" },
-  header: { flexDirection: "row", justifyContent: "space-between", marginBottom: 24 },
+  header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 24 },
+  logoContainer: { flexDirection: "row", alignItems: "center", gap: 12 },
+  logoImage: { width: 40, height: 40, borderRadius: 8 },
+  titleContainer: {},
   title: { fontSize: 20, fontWeight: "bold", color: "#B8576B" },
   subtitle: { fontSize: 12, color: "#666" },
   label: { fontSize: 10, color: "#888888", marginBottom: 2 },
@@ -36,14 +39,24 @@ interface ReceiptWithRelations {
 }
 
 export async function renderReceiptPDF(receipt: ReceiptWithRelations): Promise<Buffer> {
+  const fs = await import("fs/promises")
+  const path = await import("path")
+  const logoPath = path.join(process.cwd(), "public", "logo.jpeg")
+  const logoBuffer = await fs.readFile(logoPath)
+  const logoBase64 = logoBuffer.toString("base64")
+  const logoSrc = `data:image/jpeg;base64,${logoBase64}`
+
   const doc = (
     <Document>
       <Page size="A4" style={styles.page}>
         {/* Header */}
         <View style={styles.header}>
-          <View>
-            <Text style={styles.title}>HOA Wellness</Text>
-            <Text style={styles.subtitle}>Her-Berty Book Sales</Text>
+          <View style={styles.logoContainer}>
+            <Image src={logoSrc} style={styles.logoImage} />
+            <View style={styles.titleContainer}>
+              <Text style={styles.title}>HOA Wellness</Text>
+              <Text style={styles.subtitle}>Her-Berty Book Sales</Text>
+            </View>
           </View>
           <View>
             <Text style={styles.label}>Receipt #</Text>
@@ -86,9 +99,9 @@ export async function renderReceiptPDF(receipt: ReceiptWithRelations): Promise<B
           <View style={styles.tableRow}>
             <Text style={styles.tableCell}>Her-Berty Book</Text>
             <Text style={styles.tableCell}>{receipt.sale.quantityPurchased}</Text>
-            <Text style={styles.tableCell}>${Number(receipt.sale.unitPrice).toFixed(2)}</Text>
+            <Text style={styles.tableCell}>{Number(receipt.sale.unitPrice).toFixed(2)}</Text>
             <Text style={styles.tableCell}>
-              ${(Number(receipt.sale.unitPrice) * receipt.sale.quantityPurchased).toFixed(2)}
+              {(Number(receipt.sale.unitPrice) * receipt.sale.quantityPurchased).toFixed(2)}
             </Text>
           </View>
         </View>
@@ -97,13 +110,13 @@ export async function renderReceiptPDF(receipt: ReceiptWithRelations): Promise<B
         {Number(receipt.sale.discount) > 0 && (
           <View style={styles.section}>
             <Text style={styles.label}>Discount</Text>
-            <Text style={styles.value}>-${Number(receipt.sale.discount).toFixed(2)}</Text>
+            <Text style={styles.value}>-{Number(receipt.sale.discount).toFixed(2)}</Text>
           </View>
         )}
 
         {/* Total */}
         <Text style={styles.total}>
-          Total: ${Number(receipt.sale.totalAmount).toFixed(2)}
+          Total: {Number(receipt.sale.totalAmount).toFixed(2)}
         </Text>
 
         {/* Payment Info */}

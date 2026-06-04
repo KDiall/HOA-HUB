@@ -1,6 +1,7 @@
 import { auth } from "@/auth"
 import { prisma } from "@/lib/prisma"
 import { notDeleted } from "@/lib/db-utils"
+import { Prisma, ExpenseCategory } from "@prisma/client"
 
 export async function GET(req: Request) {
   const session = await auth()
@@ -15,7 +16,7 @@ export async function GET(req: Request) {
   const endDate = searchParams.get("endDate")
   const category = searchParams.get("category")
 
-  const where: any = { ...notDeleted }
+  const where: Prisma.ExpenseWhereInput = { ...notDeleted }
   
   if (startDate || endDate) {
     where.expenseDate = {}
@@ -23,7 +24,7 @@ export async function GET(req: Request) {
     if (endDate) where.expenseDate.lte = new Date(endDate)
   }
   
-  if (category) where.category = category
+  if (category) where.category = category as ExpenseCategory
 
   const expenses = await prisma.expense.findMany({
     where,

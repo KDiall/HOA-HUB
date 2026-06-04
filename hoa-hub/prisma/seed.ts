@@ -1,8 +1,13 @@
 import { PrismaClient } from "@prisma/client"
+import bcrypt from "bcryptjs"
 
 const prisma = new PrismaClient()
 
+const DEFAULT_PASSWORD = "User@hoahub.com"
+
 async function main() {
+  const passwordHash = await bcrypt.hash(DEFAULT_PASSWORD, 12)
+
   // Check if super admin email is set
   const superAdminEmail = process.env.SUPER_ADMIN_EMAIL
   
@@ -14,12 +19,13 @@ async function main() {
   // Create Super Admin user
   const superAdmin = await prisma.user.upsert({
     where: { email: superAdminEmail },
-    update: {},
+    update: { passwordHash },
     create: {
       email: superAdminEmail,
       name: "Super Admin",
       role: "SUPER_ADMIN",
       isActive: true,
+      passwordHash,
     },
   })
 
@@ -40,7 +46,7 @@ async function main() {
 
   console.log("Inventory created:", inventory.id)
 
-  // Create sample users for each role (optional, for testing)
+  // Create sample users for each role
   const sampleUsers = [
     { email: "sales@hoawellness.org", name: "Sales Officer", role: "SALES_OFFICER" as const },
     { email: "outreach@hoawellness.org", name: "Outreach Officer", role: "OUTREACH_OFFICER" as const },
@@ -50,12 +56,13 @@ async function main() {
   for (const userData of sampleUsers) {
     await prisma.user.upsert({
       where: { email: userData.email },
-      update: {},
+      update: { passwordHash },
       create: {
         email: userData.email,
         name: userData.name,
         role: userData.role,
         isActive: true,
+        passwordHash,
       },
     })
     console.log(`${userData.role} created:`, userData.email)

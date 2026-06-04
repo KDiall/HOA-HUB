@@ -1,14 +1,18 @@
-import { withAuth } from "@kinde-oss/kinde-auth-nextjs/middleware"
+import { NextResponse } from "next/server"
+import type { NextRequest } from "next/server"
 
-export default withAuth(
-  async function middleware() {
-    // Authenticated users pass through
-  },
-  {
-    isReturnToCurrentPage: true,
-    loginPage: "/api/auth/login",
+const COOKIE_NAME = "admin_session"
+
+export default function middleware(req: NextRequest) {
+  if (req.cookies.has(COOKIE_NAME)) {
+    return NextResponse.next()
   }
-)
+
+  const { pathname } = req.nextUrl
+  const loginUrl = new URL("/login", req.url)
+  loginUrl.searchParams.set("redirect", pathname)
+  return NextResponse.redirect(loginUrl)
+}
 
 export const config = {
   matcher: [
@@ -16,7 +20,7 @@ export const config = {
     "/inventory/:path*",
     "/sales/:path*",
     "/expenses/:path*",
-    "/schools/:path*",
+    "/users/:path*",
     "/reports/:path*",
     "/team/:path*",
     "/settings/:path*",

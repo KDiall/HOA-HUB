@@ -1,6 +1,6 @@
 import { getExpenses, approveExpense } from "./actions"
 import { requireRole } from "@/lib/auth-utils"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
@@ -22,10 +22,10 @@ export default async function ExpensesPage() {
   
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
         <h1 className="text-3xl font-serif font-medium tracking-tight">Expenses</h1>
         <Link href="/expenses/new">
-          <Button className="bg-primary hover:bg-primary/90">Add Expense</Button>
+          <Button className="bg-primary hover:bg-primary/90 w-full sm:w-auto">Add Expense</Button>
         </Link>
       </div>
       
@@ -58,7 +58,7 @@ export default async function ExpensesPage() {
                   
                   <div className="flex items-center gap-4">
                     <div className="text-right">
-                      <p className="font-semibold text-lg">${Number(expense.amount).toFixed(2)}</p>
+                      <p className="font-semibold text-lg">{Number(expense.amount).toFixed(2)}</p>
                       <p className="text-xs text-gray-500">
                         by {expense.submittedBy?.name || expense.submittedBy?.email}
                       </p>

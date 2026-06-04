@@ -63,7 +63,7 @@ export default function SalesReportPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-green-600">
-              ${data.totalAmount.toFixed(2)}
+              {data.totalAmount.toFixed(2)}
             </div>
           </CardContent>
         </Card>
@@ -84,11 +84,11 @@ export default function SalesReportPage() {
                 </tr>
               </thead>
               <tbody>
-                {Object.entries(data.byCategory).map(([category, stats]: [string, any]) => (
+                {Object.entries(data.byCategory).map(([category, stats]) => (
                   <tr key={category} className="border-b">
                     <td className="py-3 px-4">{category.replace("_", " ")}</td>
                     <td className="text-right py-3 px-4">{stats.count}</td>
-                    <td className="text-right py-3 px-4">${stats.amount.toFixed(2)}</td>
+                    <td className="text-right py-3 px-4">{stats.amount.toFixed(2)}</td>
                   </tr>
                 ))}
               </tbody>

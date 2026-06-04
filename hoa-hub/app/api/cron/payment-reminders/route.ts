@@ -17,14 +17,14 @@ export async function GET(req: Request) {
         { lastReminderSentAt: { lt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000) } },
       ],
     },
-    include: { officer: true, school: true },
+    include: { officer: true },
   })
 
   for (const sale of pendingSales) {
     await prisma.activityLog.create({
       data: {
         userId: sale.officerId,
-        action: `Payment reminder: ${sale.saleCode} — ${sale.customerName} owes $${Number(sale.totalAmount).toFixed(2)}`,
+        action: `Payment reminder: ${sale.saleCode} — ${sale.customerName} owes ${Number(sale.totalAmount).toFixed(2)}`,
         entityType: "Sale",
         entityId: sale.id,
       },
