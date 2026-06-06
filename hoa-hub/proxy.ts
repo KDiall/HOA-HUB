@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server"
 
 const COOKIE_NAME = "admin_session"
 
-export default function middleware(req: NextRequest) {
+export default function proxy(req: NextRequest) {
   if (req.cookies.has(COOKIE_NAME)) {
     return NextResponse.next()
   }

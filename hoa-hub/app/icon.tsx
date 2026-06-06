@@ -1,31 +1,39 @@
 import { ImageResponse } from "next/og"
 
 export const size = { width: 32, height: 32 }
-export const contentType = "image/svg+xml"
+export const contentType = "image/png"
 
 export default function Icon() {
   return new ImageResponse(
     (
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        width="32"
-        height="32"
-        viewBox="0 0 32 32"
+      <div
+        style={{
+          width: 32,
+          height: 32,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: "#B8576B",
+          borderRadius: 6,
+        }}
       >
-        <rect width="32" height="32" rx="6" fill="#B8576B" />
-        <rect x="2" y="2" width="28" height="28" rx="5" fill="#FAF7F2" />
-        <text
-          x="16"
-          y="22"
-          fontFamily="Georgia, 'Times New Roman', serif"
-          fontSize="18"
-          fontWeight="600"
-          fill="#B8576B"
-          textAnchor="middle"
+        <div
+          style={{
+            width: 28,
+            height: 28,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: "#FAF7F2",
+            borderRadius: 5,
+            fontSize: 20,
+            fontWeight: 700,
+            color: "#B8576B",
+          }}
         >
           H
-        </text>
-      </svg>
+        </div>
+      </div>
     ),
     { ...size }
   )
